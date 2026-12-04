@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NovyteQ Stage 2 — Prototype</title>
+<style>
+:root{--bar:#17123f;--accent:#087f78}
+*{box-sizing:border-box}
+html,body{margin:0;background:#2a2550;font-family:Inter,system-ui,sans-serif}
+#topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:14px;
+  padding:10px 18px;background:var(--bar);color:#efeafe;font-size:13px}
+#topbar b{font-weight:700;letter-spacing:.02em}
+#topbar .lbl{color:#b9aefc}
+#topbar .sp{flex:1}
+#topbar button{font:600 12px Inter,sans-serif;color:#17123f;background:#c9bdff;border:0;
+  border-radius:8px;padding:7px 12px;cursor:pointer}
+#topbar .hint{color:#8d85bd;font-size:12px}
+#stage{max-width:1440px;margin:0 auto;background:#eef1f4;position:relative}
+.screen{display:none;position:relative;width:100%}
+.screen.active{display:block}
+.screen img.base{display:block;width:100%;height:auto}
+.cover{position:absolute;background:#ffffff;z-index:2}
+.strips{position:absolute;z-index:3;display:flex;flex-direction:column}
+.strips img{display:block;width:100%;height:auto;user-select:none}
+.strips img.head{cursor:pointer}
+.strips img.rowlink{cursor:pointer}
+.strips img.collapsed{display:none}
+.hs{position:absolute;z-index:4;cursor:pointer;background:transparent;border:0;display:block}
+.hs:hover{background:rgba(109,92,240,.14);box-shadow:inset 0 0 0 2px rgba(109,92,240,.5)}
+.strips img.head:hover{filter:brightness(.97)}
+.strips img.rowlink:hover{filter:brightness(.98)}
+/* collapsible nav drawer — opens on hover */
+#navtrigger{position:absolute;left:0;top:0;bottom:0;width:4.45%;z-index:40}
+#navpanel{position:absolute;left:0;top:0;bottom:0;width:18.06%;z-index:41;
+  background:#FBFCFD;border-right:1px solid #E6E9EE;overflow:hidden;
+  opacity:0;transform:translateX(-10px);pointer-events:none;
+  transition:opacity .2s ease, transform .2s ease, box-shadow .2s ease;
+  box-shadow:0 0 0 rgba(20,18,53,0)}
+#navpanel.open{opacity:1;transform:translateX(0);pointer-events:auto;
+  box-shadow:16px 0 46px -20px rgba(20,18,53,.45)}
+#navpanel img{display:block;width:100%;height:auto}
+</style>
+</head>
+<body>
+<div id="topbar">
+  <b>NovyteQ Stage 2</b><span class="lbl">· interactive prototype</span>
+  <span class="lbl" id="now">Overview</span>
+  <span class="sp"></span>
+  <span class="hint">Click <b>Run Trial</b> → inline → Review → Accept → Add · group headers collapse</span>
+  <button onclick="go('overview')">⟲ Reset</button>
+</div>
+
+<div id="stage">
+
+  <!-- collapsible nav drawer: collapsed rail is baked into each screen; hover opens the full nav -->
+  <div id="navtrigger" title="Hover to open navigation"></div>
+  <div id="navpanel"><img src="img/navbar_expanded.png" alt="Navigation"></div>
+
+  <!-- ===== OVERVIEW ===== -->
+  <div class="screen active" id="overview" data-name="Overview">
+    <img class="base" src="img/overview.png" alt="Overview">
+    <div class="cover" style="left:8.1%;top:44.3%;width:88.1%;height:44.1%"></div>
+    <div class="strips" style="left:8.06%;top:44.34%;width:88.33%">
+      <img class="head" data-t="g_planned" src="img/strip_planned_h.png">
+      <img id="g_planned" src="img/strip_planned_r.png">
+      <img class="head" data-t="g_inprog" src="img/strip_inprog_h.png">
+      <img id="g_inprog" class="rowlink" data-go="trial6" src="img/strip_inprog_r.png">
+      <img class="head" data-t="g_comp" src="img/strip_comp_h.png">
+      <img id="g_comp" class="rowlink" data-go="trial4" src="img/strip_comp_r.png">
+      <img class="head" data-t="g_bt" src="img/strip_bt_h.png">
+      <img id="g_bt" src="img/strip_bt_r.png">
+      <img class="head" data-t="g_del" src="img/strip_del_h.png">
+      <img class="rowlink" data-go="q_suggestion" src="img/strip_hash9.png" title="Run Trial → Q's suggestion">
+    </div>
+    <!-- toolbar hotspots -->
+    <button class="hs" style="left:55.0%;top:28.3%;width:6.3%;height:3.4%" data-go="create" title="Add Trial"></button>
+    <button class="hs" style="left:63.8%;top:28.3%;width:9.4%;height:3.4%" data-go="compare" title="Compare Trials"></button>
+  </div>
+
+  <!-- ===== Q SUGGESTION (inline) ===== -->
+  <div class="screen" id="q_suggestion" data-name="Q's Suggestion — inline">
+    <img class="base" src="img/q_suggestion.png" alt="Q suggestion inline">
+    <button class="hs" style="left:8%;top:2.5%;width:36%;height:4%" data-go="overview" title="Back"></button>
+    <button class="hs" style="left:74.3%;top:74.2%;width:17.2%;height:3.8%" data-go="q_run_trial" title="Review suggestion"></button>
+    <button class="hs" style="left:72.4%;top:79.0%;width:9.9%;height:3.8%" data-go="create" title="Add to plan"></button>
+    <button class="hs" style="left:85.3%;top:79.0%;width:6.2%;height:3.8%" data-go="overview" title="Dismiss"></button>
+  </div>
+
+  <!-- ===== Q RUN TRIAL (review modal) ===== -->
+  <div class="screen" id="q_run_trial" data-name="Review suggestion — modal">
+    <img class="base" src="img/q_run_trial.png" alt="Review modal">
+    <!-- dimmed area closes -->
+    <button class="hs" style="left:0%;top:0%;width:57%;height:100%" data-go="overview" title="Close"></button>
+    <button class="hs" style="left:93.6%;top:6.3%;width:2.3%;height:2.8%" data-go="overview" title="Close"></button>
+    <button class="hs" style="left:78.2%;top:79.1%;width:16.0%;height:3.8%" data-go="create" title="Accept &amp; add to plan"></button>
+    <button class="hs" style="left:68.5%;top:79.1%;width:9.3%;height:3.8%" data-go="create" title="Edit proposal"></button>
+    <button class="hs" style="left:58.5%;top:79.1%;width:4.5%;height:3.8%" data-go="overview" title="Dismiss"></button>
+  </div>
+
+  <!-- ===== CREATE ===== -->
+  <div class="screen" id="create" data-name="Create / Add trial">
+    <img class="base" src="img/create.png" alt="Create new trial">
+    <button class="hs" style="left:7.8%;top:18.3%;width:8.2%;height:3.6%" data-go="overview" title="← Back to trials"></button>
+    <button class="hs" style="left:76.3%;top:25.5%;width:19.8%;height:4.4%" data-go="overview" title="Save as planned"></button>
+    <button class="hs" style="left:76.3%;top:88.5%;width:19.8%;height:5%" data-go="overview" title="Save / Start trial"></button>
+  </div>
+
+  <!-- ===== COMPARE ===== -->
+  <div class="screen" id="compare" data-name="Compare & select output">
+    <img class="base" src="img/compare.png" alt="Compare trials">
+    <button class="hs" style="left:7.8%;top:16.2%;width:8.2%;height:3.6%" data-go="overview" title="← Back to trials"></button>
+    <button class="hs" style="left:75%;top:83%;width:21%;height:6%" data-go="overview" title="Confirm as Stage 2 output"></button>
+  </div>
+
+  <!-- ===== TRIAL 4 ===== -->
+  <div class="screen" id="trial4" data-name="Trial #4 — best">
+    <img class="base" src="img/trial4.png" alt="Trial 4">
+    <button class="hs" style="left:7.8%;top:16.0%;width:8.2%;height:3.6%" data-go="overview" title="← Back to trials"></button>
+    <button class="hs" style="left:72%;top:92.5%;width:24%;height:5.5%" data-go="create" title="Use as reference for a new trial"></button>
+  </div>
+
+  <!-- ===== TRIAL 6 ===== -->
+  <div class="screen" id="trial6" data-name="Trial #6 — pending">
+    <img class="base" src="img/trial6.png" alt="Trial 6">
+    <button class="hs" style="left:7.8%;top:16.0%;width:8.2%;height:3.6%" data-go="overview" title="← Back to trials"></button>
+    <button class="hs" style="left:72%;top:92.5%;width:24%;height:5.5%" data-go="overview" title="Enter measured results"></button>
+  </div>
+
+</div>
+
+<script>
+function go(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  var el=document.getElementById(id); el.classList.add('active');
+  document.getElementById('now').textContent=el.dataset.name;
+  window.scrollTo(0,0);
+}
+// navigation hotspots
+document.querySelectorAll('[data-go]').forEach(function(a){
+  a.addEventListener('click',function(e){e.stopPropagation();go(a.dataset.go);});
+});
+// collapsible nav: hover opens, leaving the panel closes
+var nt=document.getElementById('navtrigger'), np=document.getElementById('navpanel');
+if(nt&&np){
+  nt.addEventListener('mouseenter',function(){np.classList.add('open');});
+  np.addEventListener('mouseenter',function(){np.classList.add('open');});
+  np.addEventListener('mouseleave',function(){np.classList.remove('open');});
+  // safety: collapse once the pointer moves past the open panel
+  document.addEventListener('mousemove',function(e){
+    if(np.classList.contains('open')){
+      var r=np.getBoundingClientRect();
+      if(e.clientX>r.right+4) np.classList.remove('open');
+    }
+  });
+}
+// dropdown toggles
+document.querySelectorAll('.strips img.head').forEach(function(h){
+  h.addEventListener('click',function(){
+    var t=document.getElementById(h.dataset.t);
+    if(t) t.classList.toggle('collapsed');
+    h.style.opacity = (t && t.classList.contains('collapsed')) ? '0.72' : '1';
+  });
+});
+</script>
+</body>
+</html>
